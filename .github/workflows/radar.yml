@@ -1,0 +1,51 @@
+name: Radar offerte Amazon
+
+on:
+
+  workflow_dispatch:
+
+  schedule:
+
+    - cron: '17 */6 * * *'
+
+jobs:
+
+  radar:
+
+    runs-on: ubuntu-latest
+
+    permissions:
+
+      contents: write
+
+    steps:
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+
+        with:
+
+          python-version: '3.12'
+
+      - name: Avvia radar
+
+        env:
+
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+        run: python radar.py
+
+      - name: Salva offerte già viste
+
+        run: |
+
+          git config user.name github-actions[bot]
+
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+
+          git add seen.json
+
+          git diff --cached --quiet || (git commit -m "Aggiorna offerte già viste" && git push)
